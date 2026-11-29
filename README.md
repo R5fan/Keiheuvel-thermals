@@ -1,6 +1,6 @@
 # Keiheuvel thermals
 
-Thermal hotspots and a thermal-likelihood heatmap around Keiheuvel airfield (EBKH, Balen, Belgium), built from glider flights (IGC files from WeGlide). Started with 10 flights (Aug – Oct 2026); more will be added.
+Thermal hotspots and a thermal-likelihood heatmap around Keiheuvel airfield (EBKH, Balen, Belgium), built from glider flights (IGC files from WeGlide). 22 flights so far (Aug – Oct 2026); more will be added.
 
 **Map:** https://r5fan.github.io/Keiheuvel-thermals/ — tap **GPS** to show your position and track (allow location in the browser).
 
