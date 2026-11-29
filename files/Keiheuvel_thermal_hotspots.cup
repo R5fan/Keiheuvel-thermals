@@ -1,0 +1,13 @@
+name,code,country,lat,lon,elev,style,rwdir,rwlen,rwwidth,freq,desc
+"H1 Thermal 10/10","H1",BE,5110.188N,00513.416E,,1,,,,,"10 flights, avg 0.8 m/s, base 625 top 862 m MSL; morning 4, midday 7, afternoon 1"
+"H2 Thermal 6/10","H2",BE,5114.490N,00508.886E,,1,,,,,"6 flights, avg 1.1 m/s, base 800 top 1107 m MSL; morning 0, midday 4, afternoon 2"
+"H3 Thermal 5/10","H3",BE,5111.454N,00518.018E,,1,,,,,"5 flights, avg 1.5 m/s, base 1039 top 1324 m MSL; morning 1, midday 4, afternoon 3"
+"H4 Thermal 5/10","H4",BE,5107.122N,00513.368E,,1,,,,,"5 flights, avg 1.3 m/s, base 838 top 1138 m MSL; morning 0, midday 2, afternoon 3"
+"H5 Thermal 5/10","H5",BE,5112.078N,00511.622E,,1,,,,,"5 flights, avg 1.1 m/s, base 749 top 1099 m MSL; morning 0, midday 4, afternoon 1"
+"H6 Thermal 4/10","H6",BE,5104.968N,00516.440E,,1,,,,,"4 flights, avg 1.7 m/s, base 856 top 1334 m MSL; morning 0, midday 1, afternoon 3"
+"H7 Thermal 4/10","H7",BE,5112.930N,00514.748E,,1,,,,,"4 flights, avg 1.4 m/s, base 855 top 1146 m MSL; morning 0, midday 4, afternoon 0"
+"H8 Thermal 4/10","H8",BE,5109.180N,00510.716E,,1,,,,,"4 flights, avg 1.0 m/s, base 825 top 1081 m MSL; morning 0, midday 2, afternoon 2"
+"H9 Thermal 3/10","H9",BE,5115.444N,00523.622E,,1,,,,,"3 flights, avg 2.0 m/s, base 830 top 1143 m MSL; morning 1, midday 0, afternoon 2"
+"H10 Thermal 3/10","H10",BE,5101.434N,00516.626E,,1,,,,,"3 flights, avg 1.9 m/s, base 954 top 1244 m MSL; morning 0, midday 1, afternoon 2"
+"H11 Thermal 3/10","H11",BE,5121.324N,00456.514E,,1,,,,,"3 flights, avg 1.4 m/s, base 745 top 1040 m MSL; morning 0, midday 2, afternoon 1"
+"H12 Thermal 3/10","H12",BE,5116.320N,00555.362E,,1,,,,,"3 flights, avg 1.0 m/s, base 748 top 1009 m MSL; morning 0, midday 2, afternoon 2"
