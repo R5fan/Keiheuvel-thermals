@@ -52,6 +52,7 @@ details.fold.big table{font-weight:400}details.fold.big>summary{font-size:22px;c
 .aflab{font:700 12px Overpass,sans-serif;paint-order:stroke;stroke:var(--land);stroke-width:3px;fill:#0b57d0}
 .aslab{font:600 11px Overpass,sans-serif;paint-order:stroke;stroke:var(--land);stroke-width:3px;fill:#7a3cc8}
 .ctrl button[aria-pressed=true]{background:var(--ink);color:var(--land)}
+.asinfo{top:10px;bottom:auto!important;right:64px;font-size:13px!important}
 .gpsinfo{position:absolute;left:10px;bottom:10px;background:var(--land);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:600 15px Overpass,sans-serif}
 .hbar{height:12px;border-radius:3px;background:linear-gradient(90deg,#2b5fd9,#7fa6f0,rgba(255,255,255,0) 50%,#f7b500,#e2341d)}
 .hlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:3px}
@@ -64,7 +65,7 @@ details.fold.big table{font-weight:400}details.fold.big>summary{font-size:22px;c
 </div>
 <div class="band" style="padding-top:0"><div class="wrap">
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs around Keiheuvel"></svg>
-<div class="ctrl"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="gps" aria-pressed="false" aria-label="GPS">GPS</button><button id="fol" aria-pressed="true" aria-label="Follow">⌖</button></div><div id="gpsinfo" class="gpsinfo" hidden></div></div>
+<div class="ctrl"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="gps" aria-pressed="false" aria-label="GPS">GPS</button><button id="fol" aria-pressed="true" aria-label="Follow">⌖</button></div><div id="gpsinfo" class="gpsinfo" hidden></div><div id="asinfo" class="gpsinfo asinfo" hidden></div></div>
 <div class="tbs"><div class="tb" role="group" aria-label="View"><button data-v="alt" aria-pressed="true">Climbs at height</button><button data-v="src" aria-pressed="false">Ground source</button></div><div class="tb" role="group" aria-label="Time of day"><button data-p="all" aria-pressed="true">All day</button><button data-p="morning" aria-pressed="false">&lt;12:30</button><button data-p="midday" aria-pressed="false">12:30–15:00</button><button data-p="afternoon" aria-pressed="false">&gt;15:00</button></div><div class="tb" role="group" aria-label="Layers"><button data-l="heat" aria-pressed="true">Heatmap</button>
 <button data-l="hs" aria-pressed="true">Hotspots</button>
 <button data-l="dots" aria-pressed="false">Climbs</button>
@@ -122,7 +123,7 @@ function draw(){
  g.appendChild(rings);
  const RF=D.ref||{};
  if(RF.br)for(const b of RF.br)g.appendChild(el('polyline',{points:b.join(','),fill:'none',stroke:'#3a3a3a','stroke-width':1.6,'vector-effect':'non-scaling-stroke','stroke-dasharray':'7 3 2 3',opacity:.75}));
- if(L.as&&RF.as)for(const z of RF.as){const col=z.gld?'#2e8b3a':/^(R|P|Q|D)$/.test(z.c)?'#c8323c':'#2a5fc8';g.appendChild(el('polygon',{points:z.p.join(','),fill:z.gld?'none':col,'fill-opacity':.06,stroke:col,'stroke-width':z.gld?1.6:1.3,'vector-effect':'non-scaling-stroke','stroke-dasharray':z.gld?'10 5':'none',opacity:.85}));const t=el('text',{x:z.l[0],y:z.l[1],class:'aslab sc','data-minw':z.w,'text-anchor':'middle',fill:col,style:'fill:'+col});t.textContent=z.n;g.appendChild(t)}
+ if(L.as&&RF.as)for(const z of RF.as){const col=z.gld?'#2e8b3a':/^(R|P|Q|D)$/.test(z.c)?'#c8323c':'#2a5fc8';const pg=el('polygon',{points:z.p.join(','),fill:z.gld?'transparent':col,'fill-opacity':z.gld?0:.06,stroke:col,'stroke-width':z.gld?1.6:1.3,'vector-effect':'non-scaling-stroke','stroke-dasharray':z.gld?'10 5':'none',opacity:.85,style:'cursor:pointer'});pg.addEventListener('click',e=>{if(moved)return;e.stopPropagation();asInfo(z.n)});g.appendChild(pg)}
  if(L.roads&&RF.roads){for(const r of RF.roads)g.appendChild(el('polyline',{points:r[1].join(','),fill:'none',stroke:'#8a6a4a','stroke-width':r[0]===1?2.2:1.1,'vector-effect':'non-scaling-stroke',opacity:.75,'stroke-linecap':'round'}));
   for(const t of RF.towns){const sq=el('circle',{cx:t[2],cy:t[3],'data-r':t[0]===1?4:t[0]===2?3:2,fill:'#4a3a2a',class:'dot','data-minw':[0,1e9,180,70][t[0]]});g.appendChild(sq);const tx=el('text',{x:t[2],y:t[3],class:'reflab sc','data-dx':6,'data-dy':4,'data-minw':[0,1e9,180,70][t[0]]});tx.textContent=t[1];g.appendChild(tx)}}
  if(L.af&&RF.af)for(const f of RF.af){g.appendChild(el('circle',{cx:f[1],cy:f[2],'data-r':5,fill:'#0b57d0',stroke:'#fff','stroke-width':2,'vector-effect':'non-scaling-stroke',class:'dot'}));const tx=el('text',{x:f[1],y:f[2],class:'aflab sc','data-dx':8,'data-dy':-6,'data-minw':70});tx.textContent=f[0]+(f[4]?' '+f[4]:'');g.appendChild(tx)}
@@ -154,9 +155,10 @@ function table(){const card=b=>C16[Math.round(b/22.5)%16];
  for(const tr of document.querySelectorAll('#tbl tbody tr'))tr.addEventListener('click',()=>{const h=HS().find(x=>x.id===tr.dataset.id);pick(h.id);const[x,y]=P(h.lat,h.lon);const w=Math.max(vb.w,24);setVB(x-w/2,y-vb.h*w/vb.w/2,w,vb.h*w/vb.w);document.getElementById('mb').scrollIntoView({behavior:'smooth',block:'center'})})}
 function zoom(f,cx,cy){if(cx===undefined){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}setVB(cx-(cx-vb.x)*f,cy-(cy-vb.y)*f,vb.w*f,vb.h*f)}
 const pt=e=>{const r=svg.getBoundingClientRect();return[vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h]};
-const ptrs=new Map();let pinch=0;
-svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
-svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const o=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect();
+const ptrs=new Map();let pinch=0,moved=false,p0=null,ast=null;
+function asInfo(n){const b=document.getElementById('asinfo');b.textContent=n;b.hidden=false;clearTimeout(ast);ast=setTimeout(()=>b.hidden=true,5000)}
+svg.addEventListener('pointerdown',e=>{moved=false;p0=[e.clientX,e.clientY];ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>6){moved=true;if(!svg.hasPointerCapture(e.pointerId))svg.setPointerCapture(e.pointerId)}const o=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect();
  if(ptrs.size===1){setVB(vb.x-(e.clientX-o[0])/r.width*vb.w,vb.y-(e.clientY-o[1])/r.height*vb.h,vb.w,vb.h)}
  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){const c=pt({clientX:(a[0]+b[0])/2,clientY:(a[1]+b[1])/2});zoom(pinch/d,c[0],c[1])}pinch=d}});
 const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
