@@ -12,4 +12,6 @@ A climb is circling of at least 60 s with at least 80 m gain, counted only after
 
 **Ground source** view: wind is measured from the drift of each glider's circles, and each thermal is traced back down using climb rate plus glider sink, to field elevation (flat Kempen terrain assumed, within 100 km).
 
+Airspace: Belgian weekend airspace from SoaringWeb (lower limits up to FL95). Airfields: OpenAIP.
+
 With few flights this is an early pattern, not a guarantee. Use for planning only.
