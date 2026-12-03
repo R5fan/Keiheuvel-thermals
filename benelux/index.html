@@ -86,10 +86,15 @@ html,body{height:100%}body{overflow:hidden}
 button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 #igcb{font-size:12px!important}
 .vleg{display:flex;gap:0;margin:6px 0 2px;border-radius:4px;overflow:hidden;border:1px solid #13242e}.vleg span{flex:1;font:600 10.5px Overpass,sans-serif;text-align:center;padding:2px 0;color:#13242e}
+#liveb,#satb{font-size:12px!important}#satb[aria-pressed=true]{background:#13242e!important;color:#fff!important}#liveb[aria-pressed=true]{background:#0b7285!important;color:#fff!important}
+.lvl{font:700 11px Overpass,sans-serif;fill:#0b3d4a;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+#lvc{position:fixed;top:60px;left:8px;right:64px;max-width:340px;z-index:30;background:#fff;color:#13242e;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:4px 6px 6px 12px;font:14px/1.45 Overpass,sans-serif}
+#lvc .lvh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}#lvc .x{border:0;background:none;font-size:18px;min-width:36px;min-height:36px;cursor:pointer}
+#lvc .lvh span{display:flex;align-items:center}#lvc .xi{border:1.5px solid #5c6b73;color:#5c6b73;background:none;border-radius:50%;width:22px;height:22px;min-width:22px;padding:0;font:700 13px/1 Georgia,serif;font-style:italic;cursor:pointer;margin-right:6px}#lvc .xi[aria-expanded=true]{background:#13242e;color:#fff;border-color:#13242e}#lvc .lvs{color:#5c6b73;font-size:12.5px;margin:4px 0 8px}#lvc .fav{border:1px solid #d6336c;color:#d6336c;background:#fff;border-radius:999px;padding:7px 14px;font:600 13px Overpass,sans-serif;min-height:36px}#lvc .fav[aria-pressed=true]{background:#d6336c;color:#fff}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs in the Benelux"></svg>
 <div class="top"><button id="info" class="pill" aria-label="About, legend and hotspot list">Benelux thermals <span class="i">i</span></button></div>
-<div class="ctrl"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="gps" aria-pressed="false" aria-label="GPS">GPS</button><button id="fol" aria-pressed="true" aria-label="Follow">⌖</button><button id="igcb" aria-label="Load IGC file">IGC</button></div><input type="file" id="igcf" hidden><div id="gpsinfo" class="gpsinfo" hidden></div><div id="asinfo" class="gpsinfo asinfo" hidden></div>
+<div class="ctrl"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="gps" aria-pressed="false" aria-label="GPS">GPS</button><button id="fol" aria-pressed="true" aria-label="Follow">⌖</button><button id="igcb" aria-label="Load IGC file">IGC</button><button id="liveb" aria-pressed="false" aria-label="Live OGN traffic">Live</button><button id="satb" aria-pressed="false" aria-label="Satellite clouds">Sat</button></div><input type="file" id="igcf" hidden><div id="lvc" hidden></div><div id="gpsinfo" class="gpsinfo" hidden></div><div id="asinfo" class="gpsinfo asinfo" hidden></div>
 <div class="bot">
 <div id="det" class="card" hidden></div>
 <div id="lyr" class="tb" hidden><button data-l="heat" aria-pressed="true">Heatmap</button>
@@ -128,7 +133,7 @@ const P=(la,lo)=>[(lo-HOME[1])*K*S,-(la-HOME[0])*S];
 const C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];let D=null,VW='alt',PR='all',L={heat:true,hs:false,dots:false,tracks:false,rel:false,roads:true,af:true,as:true},sel=null,vb=null;
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function setVB(x,y,w,h){const r=svg.clientWidth/svg.clientHeight||1;if(w/h<r)w=h*r;else h=w/r;vb={x,y,w,h};svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);scaleMarks()}
+function setVB(x,y,w,h){if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);const r=svg.clientWidth/svg.clientHeight||1;if(w/h<r)w=h*r;else h=w/r;const MW=2;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);scaleMarks()}
 function fit(x0,y0,x1,y1){const cx=(x0+x1)/2,cy=(y0+y1)/2,r=svg.clientWidth/svg.clientHeight||1;let w=x1-x0,h=y1-y0;if(w/h<r)w=h*r;else h=w/r;setVB(cx-w/2,cy-h/2,w,h)}
 const near=()=>{const a=P(51.6,2.9),b=P(50.3,6.0);fit(a[0],a[1],b[0],b[1])};
 function full(){let a=[1e9,1e9,-1e9,-1e9];for(const f of D.fl)for(const p of f.tr){const[x,y]=P(p[0],p[1]);a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}fit(a[0]-5,a[1]-5,a[2]+5,a[3]+5)}
@@ -145,7 +150,7 @@ async function heatLoad(k){const h=D.heat,raw=Uint8Array.from(atob(h.maps[k]),c=
 function heatURL(){const k=VW+'_'+PR;if(HU[k])return HU[k];if(!HP[k]){HP[k]=1;heatLoad(k).catch(()=>{})}return null}
 function draw(){
  svg.innerHTML='';g=el('g',{});svg.appendChild(g);
- if(L.heat){const hu=heatURL();if(hu){const h=D.heat;g.appendChild(el('image',{href:hu,x:h.x0,y:h.y0,width:h.nx,height:h.ny,preserveAspectRatio:'none',opacity:IG?.4:.85}))}}
+ if(L.heat){const hu=heatURL();if(hu){const h=D.heat;g.appendChild(el('image',{href:hu,x:h.x0,y:h.y0,width:h.nx,height:h.ny,preserveAspectRatio:'none',opacity:IG?.4:.85}))}drawSat()}
 
  const RF=D.ref||{};
  if(RF.br)for(const b of RF.br)g.appendChild(el('polyline',{points:b.join(','),fill:'none',stroke:'#3a3a3a','stroke-width':1.6,'vector-effect':'non-scaling-stroke','stroke-dasharray':'7 3 2 3',opacity:.75}));
@@ -160,10 +165,10 @@ function draw(){
  if(L.dots)for(const t of D.th){if(!inP(t.per))continue;const q=VW==='alt'?[t.la,t.lo]:t.s;if(!q)continue;const[x,y]=P(q[0],q[1]);g.appendChild(el('circle',{cx:x,cy:y,'data-r':1.5+Math.min(t.r,5)*1.1,fill:'#1d6fa5',stroke:'#fff','stroke-width':.6,'vector-effect':'non-scaling-stroke',opacity:.8,class:'dot'}))}
  if(L.rel)for(const f of D.fl){const[x,y]=P(f.rel[0],f.rel[1]);g.appendChild(el('circle',{cx:x,cy:y,'data-r':4,fill:'#f2a900',stroke:'#13242e','stroke-width':1.5,'vector-effect':'non-scaling-stroke',class:'dot'}))}
  if(L.hs)for(const h of HS()){if(PR!=='all'&&!h.per[PR])continue;const[x,y]=P(h.lat,h.lon);const t=el('text',{x,y,class:'lab sc','data-dx':-8,'data-dy':5});t.textContent=h.id;g.appendChild(t)}
- drawIGC();drawGPS();scaleMarks()}
+ drawIGC();drawLive();drawGPS();scaleMarks()}
 function scaleMarks(){if(!vb||!g)return;const u=vb.w/svg.clientWidth;for(const e of g.querySelectorAll('[data-minw]'))e.style.display=vb.w<+e.dataset.minw?'':'none';placeGl();
  for(const d of g.querySelectorAll('.dot'))d.setAttribute('r',d.dataset.r*u);
- for(const t of g.querySelectorAll('.sc')){t.style.fontSize=((t.classList.contains('ring')||t.classList.contains('aslab')?11:t.classList.contains('reflab')||t.classList.contains('aflab')?12:14)*u)+'px';t.style.strokeWidth=(t.classList.contains('lab')?4:3)*u;if(t.dataset.dx){if(!t.dataset.x){t.dataset.x=t.getAttribute('x');t.dataset.y=t.getAttribute('y')}t.setAttribute('x',+t.dataset.x+t.dataset.dx*u);t.setAttribute('y',+t.dataset.y+t.dataset.dy*u)}}
+ for(const t of g.querySelectorAll('.sc')){t.style.fontSize=((t.classList.contains('ring')||t.classList.contains('aslab')||t.classList.contains('lvl')?11:t.classList.contains('reflab')||t.classList.contains('aflab')?12:14)*u)+'px';t.style.strokeWidth=(t.classList.contains('lab')?4:3)*u;if(t.dataset.dx){if(!t.dataset.x){t.dataset.x=t.getAttribute('x');t.dataset.y=t.getAttribute('y')}t.setAttribute('x',+t.dataset.x+t.dataset.dx*u);t.setAttribute('y',+t.dataset.y+t.dataset.dy*u)}}
  const r=g.querySelector('.apr');if(r){const s=9*u;r.setAttribute('x',-s/2);r.setAttribute('y',-s/2);r.setAttribute('width',s);r.setAttribute('height',s);r.setAttribute('transform','rotate(45)')}}
 function pick(id){const h=HS().find(x=>x.id===id);if(!h)return;sel=id;draw();table();
  const card=C16[Math.round(h.brg/22.5)%16],pc=h.per;const dt=document.getElementById('det');dt.hidden=false;
@@ -203,7 +208,8 @@ function drawGPS(){const old=svg.querySelector('#gpsg');if(old)old.remove();if(!
  gl.insertBefore(el('line',{x1:0,y1:-6,x2:0,y2:-48,stroke:'#fff','stroke-width':3.5,'vector-effect':'non-scaling-stroke','stroke-linecap':'round'}),gl.firstChild);
  gl.insertBefore(el('line',{x1:0,y1:-6,x2:0,y2:-48,stroke:'#5e1287','stroke-width':1.5,'vector-effect':'non-scaling-stroke','stroke-dasharray':'6 4'}),gl.children[1]);
  gg.appendChild(gl);svg.appendChild(gg);placeGl()}
-function placeGl(){const gl=svg.querySelector('#gl');if(!gl||!vb)return;const u=vb.w/svg.clientWidth*2.0;gl.setAttribute('transform',`translate(${gl.dataset.x},${gl.dataset.y}) rotate(${hdg}) scale(${u})`)}
+function placeLv(){if(!vb)return;const u=vb.w/svg.clientWidth*1.7;for(const e of svg.querySelectorAll('.lv'))e.setAttribute('transform',`translate(${e.dataset.x},${e.dataset.y}) rotate(${e.dataset.r}) scale(${u*(+e.dataset.s||1)})`)}
+function placeGl(){placeLv();const gl=svg.querySelector('#gl');if(!gl||!vb)return;const u=vb.w/svg.clientWidth*2.0;gl.setAttribute('transform',`translate(${gl.dataset.x},${gl.dataset.y}) rotate(${hdg}) scale(${u})`)}
 const info=document.getElementById('gpsinfo'),gb=document.getElementById('gps'),fb=document.getElementById('fol');
 function onPos(e){const c=e.coords,p=P(c.latitude,c.longitude),l=trk[trk.length-1];if(c.heading!=null&&!isNaN(c.heading)&&(c.speed==null||c.speed>2))hdg=c.heading;else if(l&&Math.hypot(p[0]-l[0],p[1]-l[1])>0.02)hdg=Math.atan2(p[0]-l[0],-(p[1]-l[1]))*180/Math.PI;if(!l||Math.hypot(p[0]-l[0],p[1]-l[1])>0.03)trk.push(p);
  let ref='';const AF=D&&D.ref&&D.ref.af;if(AF&&AF.length){let bf=null,bd=1e9;for(const f of AF){const dd=Math.hypot(f[1]-p[0],f[2]-p[1]);if(dd<bd){bd=dd;bf=f}}const b=(Math.atan2(p[0]-bf[1],-(p[1]-bf[2]))*180/Math.PI+360)%360;ref=`${bd.toFixed(1)} km ${C16[Math.round(b/22.5)%16]} of ${String(bf[0]).split(' ')[0]}`}
@@ -270,6 +276,73 @@ document.getElementById('igcf').onchange=async e=>{const f=e.target.files[0];e.t
  try{IG=parseIGC(await f.text());sel=null;draw();igcCard();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of IG.pts){x0=Math.min(x0,q.xy[0]);x1=Math.max(x1,q.xy[0]);y0=Math.min(y0,q.xy[1]);y1=Math.max(y1,q.xy[1])}
   const pad=Math.max(x1-x0,y1-y0)*0.08+1;if(wid!==null){follow=false;fb.setAttribute('aria-pressed','false')}fit(x0-pad,y0-pad,x1+pad,y1+pad)}
  catch(err){asInfo('Could not read that file as an IGC flight: '+err.message)}};
+
+// ---- Live OGN / FLARM traffic ----
+let LXP=false,LDEL=false,LV=false,LD=[],LTS=0,LTI=null,LERR=false,LSEL=null;
+const unP=(x,y)=>[HOME[0]-y/S,HOME[1]+x/(K*S)];
+const LVC={1:'#0b7285',2:'#e67700',6:'#5f3dc4',7:'#5f3dc4'},FAVC='#d6336c';
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let LH=ls.get('lvtr',{}),LFAV=new Set(ls.get('lvfav',[])),LDEF=new Set(ls.get('lvdef',[]));
+const DEFREG=['KMDB','KMBD','KBRG'],DEFCN=['DTS'];
+const isDef=o=>{const r=(o.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,''),c=(o.cn||'').toUpperCase();return DEFREG.some(x=>r.endsWith(x))||DEFCN.includes(c)};
+(()=>{const cut=Date.now()-12*3600e3;for(const k in LH){LH[k]=LH[k].filter(p=>p[0]>cut);if(!LH[k].length)delete LH[k]}})();
+const lname=o=>{const cn=o.cn&&!o.cn.startsWith('_')?o.cn:'',rg=o.reg&&!/^[0-9a-f]{6,8}$/i.test(o.reg)?o.reg:'';return[cn,rg].filter(Boolean).join(' · ')||'Unknown'};
+const liveBtn=()=>{const b=document.getElementById('liveb');b.setAttribute('aria-pressed',LV);b.textContent=LV?(LERR?'Live !':'Live '+(vb?LD.filter(o=>{const q=P(o.la,o.lo);return q[0]>=vb.x&&q[0]<=vb.x+vb.w&&q[1]>=vb.y&&q[1]<=vb.y+vb.h}).length:LD.length)):'Live'};
+async function liveFetch(){if(!LV||!vb)return;const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,hw=Math.max(vb.w/2,100),hh=Math.max(vb.h/2,100),a=unP(cx-hw,cy-hh),b=unP(cx+hw,cy+hh);
+ const url=`https://live.glidernet.org/lxml.php?a=0&b=${a[0].toFixed(4)}&c=${b[0].toFixed(4)}&d=${b[1].toFixed(4)}&e=${a[1].toFixed(4)}&z=9`;
+ try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const doc=new DOMParser().parseFromString(await r.text(),'text/xml');const out=[],now=Date.now();
+  for(const m of doc.getElementsByTagName('m')){const f=(m.getAttribute('a')||'').split(',');if(f.length<14)continue;
+   const o={la:+f[0],lo:+f[1],cn:f[2],reg:f[3],alt:+f[4],age:+f[6],trk:+f[7],sp:+f[8],vz:+f[9],ty:+f[10],rx:f[11]||''};
+   o.id=(f[12]&&f[12]!=='0')?f[12]:f[13];
+   if(!(o.age<=900)||o.sp>350||o.alt>7000||isNaN(o.la))continue;out.push(o);if(isDef(o)&&!LDEF.has(o.id)){LDEF.add(o.id);LFAV.add(o.id);ls.set('lvdef',[...LDEF]);ls.set('lvfav',[...LFAV])}
+   if(o.sp>=30){const t=now-o.age*1000,h=LH[o.id]||(LH[o.id]=[]),l=h[h.length-1];if(!l||(t-l[0]>1500&&(l[1]!==+o.la.toFixed(5)||l[2]!==+o.lo.toFixed(5))))h.push([t,+o.la.toFixed(5),+o.lo.toFixed(5),Math.round(o.alt)]);if(h.length>2500)h.splice(0,h.length-2500)}}
+  LD=out;LERR=false;LTS=now;ls.set('lvtr',LH);const mn=out.length?Math.min(...out.map(o=>o.age)):0;if(mn>120&&!LDEL){asInfo(`OGN data is running ${Math.round(mn/60)} min behind right now.`);LDEL=true}else if(mn<=120)LDEL=false}catch(e){if(!LERR)asInfo(location.hostname.endsWith('github.io')?'Could not reach live.glidernet.org; will keep retrying.':'Live traffic is blocked in this preview. Open the GitHub page to see it.');LERR=true}
+ liveBtn();draw();if(LSEL)lvCard()}
+function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v=>v.toFixed(3),pl=a=>{const q=a.map(p=>P(p[1],p[2]));let d='M'+f(q[0][0])+','+f(q[0][1]);for(let i=0;i<q.length-1;i++){const p0=q[i-1]||q[i],p1=q[i],p2=q[i+1],p3=q[i+2]||p2;d+=` C${f(p1[0]+(p2[0]-p0[0])/6)},${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)},${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])},${f(p2[1])}`}return d};
+ for(const o of LD){const h=LH[o.id];if(!h||h.length<2)continue;const sel=o.id===LSEL,fav=LFAV.has(o.id);
+  const pts=sel?h:h.filter(p=>p[0]>now-600e3);if(pts.length<2)continue;
+  if(sel)gg.appendChild(el('path',{d:pl(pts),fill:'none',stroke:'#fff','stroke-width':5,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round'}));
+  gg.appendChild(el('path',{d:pl(pts),fill:'none',stroke:fav?FAVC:(LVC[o.ty]||'#495057'),'stroke-width':sel?2.6:1.6,opacity:sel?1:.55,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round'}))}
+ for(const o of [...LD].sort((a,b)=>(LFAV.has(a.id)||a.id===LSEL)-(LFAV.has(b.id)||b.id===LSEL))){const[x,y]=P(o.la,o.lo),fav=LFAV.has(o.id),sel=o.id===LSEL,c=fav?FAVC:(LVC[o.ty]||'#495057'),gnd=o.sp<30,old=(o.age>60||gnd)&&!fav&&!sel;
+  const ic=el('g',{class:'lv','data-x':x,'data-y':y,'data-r':o.trk,'data-s':sel?1.25:fav?1.3:1,opacity:old?.45:1,style:'cursor:pointer'});
+  const d='M0,-7 L0,6 M-8,-1.5 L8,-1.5 M-2.6,5 L2.6,5';
+  if(sel)ic.appendChild(el('circle',{cx:0,cy:0,r:11,fill:c,opacity:.28}));
+  ic.appendChild(el('path',{d,stroke:'#fff','stroke-width':sel?2.6:3,'stroke-linecap':'round',fill:'none'}));
+  ic.appendChild(el('path',{d,stroke:c,'stroke-width':1.4,'stroke-linecap':'round',fill:'none'}));
+  ic.appendChild(el('circle',{cx:0,cy:0,r:10,fill:'transparent'}));
+  ic.addEventListener('click',e=>{e.stopPropagation();LSEL=o.id;draw();lvCard()});
+  gg.appendChild(ic);
+  if(gnd&&!fav&&!sel)continue;
+  const imp=fav||sel||(typeof isVer==='function'&&isVer(o)),t=el('text',imp?{x,y,class:'lvl sc','data-dx':9,'data-dy':-7}:{x,y,class:'lvl sc','data-dx':9,'data-dy':-7,'data-minw':40});t.setAttribute('style',fav?'fill:'+FAVC:'');t.textContent=(o.cn&&!o.cn.startsWith('_')?o.cn+' ':'')+Math.round(o.alt)+'m '+(o.vz>=0?'+':'')+o.vz.toFixed(1);gg.appendChild(t)}
+ g.appendChild(gg);placeLv()}
+function lvCard(){const c=document.getElementById('lvc'),o=LD.find(x=>x.id===LSEL);if(!LSEL){c.hidden=true;return}
+ const h=LH[LSEL]||[],fav=LFAV.has(LSEL),mins=h.length>1?Math.round((h[h.length-1][0]-h[0][0])/60000):0;c.hidden=false;
+ c.innerHTML=`<div class="lvh"><b>${esc(o?lname(o):'Out of view')}</b><span><button class="xi" aria-label="More info" aria-expanded="${LXP}">i</button><button class="x" aria-label="Close">✕</button></span></div>`+
+ (o?`<div>${Math.round(o.alt).toLocaleString('en')} m · <b>${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</b> · ${Math.round(o.sp)} km/h · ${o.age<90?o.age+' s':Math.round(o.age/60)+' min'} ago</div>`:'')+
+ `<div class="lvmore"${LXP?'':' hidden'}><div class="lvs">${h.length>1?`Track logged: ${mins} min, ${h.length} points`:'No track logged yet'}${o&&o.rx?' · via '+esc(o.rx):''}</div>`+
+ `<button class="fav" aria-pressed="${fav}">${fav?'★ Favourite':'☆ Add to favourites'}</button></div>`;
+ c.querySelector('.xi').onclick=()=>{LXP=!LXP;lvCard()};
+ c.querySelector('.x').onclick=()=>{LSEL=null;c.hidden=true;draw()};
+ c.querySelector('.fav').onclick=()=>{fav?LFAV.delete(LSEL):LFAV.add(LSEL);ls.set('lvfav',[...LFAV]);draw();lvCard()}}
+document.getElementById('liveb').onclick=()=>{LV=!LV;clearInterval(LTI);if(LV){liveFetch();LTI=setInterval(liveFetch,5000);asInfo('Live OGN/FLARM traffic, every 5 s. Tap a plane for its track; ★ marks favourites.')}else{LD=[];LSEL=null;document.getElementById('lvc').hidden=true;draw()}liveBtn()};
+const TZN='Europe/Brussels';
+// ---- Meteosat true-colour cloud layer (EUMETSAT, MTG FCI) ----
+let CL=false,CIMG=null,CT='',CTI=null,CDEB=null,CREQ='';
+const CBASE='https://view.eumetsat.int/geoserver/mtg_fd/rgb_truecolour/ows';
+const satBtn=()=>{const b=document.getElementById('satb');b.setAttribute('aria-pressed',CL);b.textContent=CL&&CT?'Sat '+new Date(CT).toLocaleTimeString('en-GB',{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'Sat'};
+async function cloudTime(){try{const r=await fetch(CBASE+'?service=WMS&version=1.3.0&request=GetCapabilities',{cache:'no-store'});const m=(await r.text()).match(/<Dimension name="time" default="([^"]+)"/);if(m)CT=m[1]}catch(e){}satBtn()}
+function cloudLoad(){if(!CL||!vb)return;
+ if(CIMG&&CIMG.t===CT&&vb.x>=CIMG.x&&vb.y>=CIMG.y&&vb.x+vb.w<=CIMG.x+CIMG.w&&vb.y+vb.h<=CIMG.y+CIMG.h)return;
+ const half=Math.max(250,vb.w*.75,vb.h*.75),cx=Math.round((vb.x+vb.w/2)/50)*50,cy=Math.round((vb.y+vb.h/2)/50)*50,x=cx-half,y=cy-half,w=2*half,h=2*half,a=unP(x,y),b=unP(x+w,y+h);
+ const W=Math.min(1600,Math.round(w*2)),H=W;
+ const url=`${CBASE}?service=WMS&version=1.3.0&request=GetMap&layers=rgb_truecolour&styles=&crs=EPSG:4326&bbox=${b[0].toFixed(4)},${a[1].toFixed(4)},${a[0].toFixed(4)},${b[1].toFixed(4)}&width=${W}&height=${H}&format=image/jpeg${CT?'&time='+CT:''}`;
+ if(url===CREQ)return;CREQ=url;const im=new Image();im.onload=()=>{if(CREQ!==url)return;CIMG={href:url,x,y,w,h,t:CT};draw()};im.onerror=()=>{if(CREQ===url)asInfo('Could not load the satellite image.')};im.src=url}
+function drawSat(){if(!CL||!CIMG)return;g.appendChild(el('image',{href:CIMG.href,x:CIMG.x,y:CIMG.y,width:CIMG.w,height:CIMG.h,preserveAspectRatio:'none',opacity:.85,style:'pointer-events:none'}))}
+function cloudSoon(){if(!CL)return;clearTimeout(CDEB);CDEB=setTimeout(cloudLoad,700)}
+document.getElementById('satb').onclick=async()=>{CL=!CL;clearInterval(CTI);satBtn();if(CL){await cloudTime();cloudLoad();CTI=setInterval(async()=>{await cloudTime();CREQ='';cloudLoad()},600000);
+ asInfo(location.hostname.endsWith('github.io')?`Meteosat true-colour image, ${CT?new Date(CT).toLocaleTimeString('en-GB',{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' local':'latest'} (EUMETSAT). Updates every 10 min.`:'Satellite images are blocked in this preview. Open the GitHub page to see them.')}else{CIMG=null;CREQ='';draw()}};
+window._live=()=>({LD,LV,LH,LFAV});
+(function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
 window._igc=()=>({IG,vb});
 }
 </script>
