@@ -14,4 +14,4 @@ Airspace: Belgian weekend airspace from SoaringWeb (lower limits up to FL95). Ai
 With few flights this is an early pattern, not a guarantee. Use for planning only.
 
 ## Benelux map
-A wider version covering every flight launched in the Benelux (149 flights, 68 pilots), with an IGC button to load your own flight and colour it by climb and sink: https://r5fan.github.io/Keiheuvel-thermals/benelux/
+A wider version covering every flight launched in the Benelux (314 flights, 85 pilots so far), with an IGC button to load your own flight and colour it by climb and sink: https://r5fan.github.io/Keiheuvel-thermals/benelux/
